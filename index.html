@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>كويز الأذكياء</title>
+<meta name="claude:search" content="لعبة كويز بالعربي للموبايل فيها ٥٠ مرحلة، وكل مرحلة ١٠ أسئلة وإنت اللي بتختار صعوبتها: سهل أو متوسط أو صعب. فيها معلومات عامة وعواصم وحساب سريع، مع عداد وقت ونقاط. تصميمه أصفر مبهج بأزرار كبيرة للمس.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFD23F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="كويز الأذكياء">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#FFD23F;--ink:#1B1B3A;--card:#fff;--ok:#1FAF6A;--bad:#E63946;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2A2466;--ink:#FFF4C2;--card:#3A3390}}
+:root[data-theme="dark"]{--bg:#2A2466;--ink:#FFF4C2;--card:#3A3390}
+*{box-sizing:inherit;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:480px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.pill{background:var(--card);border:3px solid var(--ink);border-radius:999px;padding:2px 14px}
+.bar{height:14px;border:3px solid var(--ink);border-radius:999px;background:var(--card);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:right}
+.q{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:22px 18px;font-size:1.5rem;font-weight:900;line-height:1.6;min-height:130px;display:flex;align-items:center;box-shadow:6px 6px 0 var(--ink)}
+.opts{display:grid;gap:10px;width:100%}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%}
+.opt{font:inherit;font-weight:700;font-size:1.1rem;color:var(--ink);background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:14px;min-height:56px;text-align:right;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.t{padding:6px 0;text-align:center;border-radius:12px;font-size:1.05rem;line-height:1.2}
+.t small{display:block;font-size:.65rem;min-height:.8rem}
+.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.opt:focus-visible,.go:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.opt.ok{background:var(--ok);color:#fff}
+.opt.bad{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.opt.lock{opacity:.45}
+.center{text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;margin-top:3vh}
+h1{font-size:2.4rem;margin:0;line-height:1.2;font-weight:900}
+.big{font-size:5rem;font-weight:900;line-height:1}
+.go{font:inherit;font-weight:900;font-size:1.2rem;color:var(--bg);background:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:12px 36px;cursor:pointer}
+.go.alt{background:transparent;color:var(--ink)}
+p{margin:0;font-size:1.1rem}
+@media (prefers-reduced-motion:reduce){.opt{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var TR=[[
+["كام لاعب في كل فريق كرة قدم داخل الملعب؟",["١١","٩","١٠","١٢"]],
+["كام لون في قوس قزح؟",["٧","٥","٦","٨"]],
+["الكوكب الأحمر هو؟",["المريخ","الزهرة","عطارد","أورانوس"]],
+["أكبر محيط في العالم؟",["الهادئ","الأطلنطي","الهندي","المتجمد الشمالي"]],
+["أسرع حيوان على اليابسة؟",["الفهد","الأسد","الحصان","النمر"]],
+["مين بيتسمى ملك الغابة؟",["الأسد","النمر","الفيل","الذئب"]],
+["أطول نهر في أفريقيا؟",["النيل","الكونغو","النيجر","زامبيزي"]],
+["كام ضلع في الشكل السداسي؟",["٦","٥","٧","٨"]],
+["مين رسم لوحة الموناليزا؟",["ليوناردو دا فينشي","بيكاسو","فان جوخ","ميكيلانجيلو"]]],[
+["أكبر كوكب في المجموعة الشمسية؟",["المشتري","زحل","الأرض","نبتون"]],
+["النباتات بتمتص أنهي غاز في البناء الضوئي؟",["ثاني أكسيد الكربون","الأكسجين","النيتروجين","الهيدروجين"]],
+["مين مخترع المصباح الكهربائي العملي؟",["توماس إديسون","نيكولا تسلا","إسحاق نيوتن","جراهام بل"]],
+["أكبر صحراء حارة في العالم؟",["الصحراء الكبرى","الربع الخالي","صحراء جوبي","كالاهاري"]],
+["كام يوم في السنة الكبيسة؟",["٣٦٦","٣٦٥","٣٦٤","٣٦٧"]],
+["أصغر دولة في العالم مساحةً؟",["الفاتيكان","موناكو","مالطا","سان مارينو"]],
+["أصغر عدد أولي؟",["٢","١","٣","٠"]],
+["مين كتب مسرحية «روميو وجولييت»؟",["شكسبير","ديكنز","همنجواي","تولستوي"]],
+["كام عظمة تقريبًا في جسم الإنسان البالغ؟",["٢٠٦","٣٠٠","١٥٠","٢٥٠"]]],[
+["أعلى جبل في العالم فوق سطح البحر؟",["إيفرست","كيه تو","كليمنجارو","مون بلان"]],
+["الرمز الكيميائي للذهب؟",["Au","Ag","Gd","Go"]],
+["الحرب العالمية الأولى بدأت في سنة؟",["١٩١٤","١٩٣٩","١٩١٨","١٩٠٥"]],
+["أكبر دولة في العالم مساحةً؟",["روسيا","كندا","الصين","أمريكا"]],
+["أقرب كوكب للشمس؟",["عطارد","الزهرة","المريخ","الأرض"]],
+["مين مؤلف الملحمة «الأوديسة»؟",["هوميروس","سقراط","أفلاطون","فيرجيل"]],
+["أعمق نقطة في المحيطات؟",["خندق ماريانا","خندق بورتوريكو","خندق جاوا","خندق تونجا"]],
+["أكبر عضو في جسم الإنسان؟",["الجلد","الكبد","الرئتين","القلب"]],
+["الإنسان وصل القمر لأول مرة سنة؟",["١٩٦٩","١٩٥٧","١٩٧٢","١٩٨١"]]]];
+var C=[
+[["مصر","القاهرة"],["السعودية","الرياض"],["فرنسا","باريس"],["إيطاليا","روما"],["اليابان","طوكيو"],["بريطانيا","لندن"],["ألمانيا","برلين"],["إسبانيا","مدريد"],["الإمارات","أبوظبي"],["الأردن","عمّان"]],
+[["أستراليا","كانبرا"],["كندا","أوتاوا"],["البرازيل","برازيليا"],["تركيا","أنقرة"],["الأرجنتين","بوينس آيرس"],["روسيا","موسكو"],["الصين","بكين"],["كوريا الجنوبية","سول"],["الهند","نيودلهي"],["اليونان","أثينا"]],
+[["نيوزيلندا","ويلنجتون"],["النرويج","أوسلو"],["فنلندا","هلسنكي"],["البرتغال","لشبونة"],["كينيا","نيروبي"],["بيرو","ليما"],["كازاخستان","أستانا"],["فيتنام","هانوي"],["نيجيريا","أبوجا"],["تشيلي","سانتياجو"]]];
+var NS=50,N=10,PASS=7,TT=[18,15,12],DN=["سهل","متوسط","صعب"],app=document.getElementById("app"),S,timer,P={u:0,d:[],b:[]};
+for(var z=0;z<NS;z++){P.d.push(0);P.b.push(0)}
+try{var sv=JSON.parse(localStorage.getItem("quizP50"));if(sv&&sv.d&&sv.d.length==NS)P=sv}catch(e){}
+function save(){try{localStorage.setItem("quizP50",JSON.stringify(P))}catch(e){}}
+function R(n){return Math.floor(Math.random()*n)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=R(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function ar(s){return String(s).replace(/\d/g,function(d){return"٠١٢٣٤٥٦٧٨٩"[d]})}
+function mq(d){var a,b,r,s,q;
+if(d==0){a=1+R(30);b=1+R(30);if(R(2)){r=a+b;s=a+" + "+b}else{if(a<b){var t=a;a=b;b=t}r=a-b;s=a+" − "+b}}
+else if(d==1){if(R(2)){a=2+R(11);b=2+R(11);r=a*b;s=a+" × "+b}else{a=10+R(90);b=10+R(90);r=a+b;s=a+" + "+b}}
+else{var k=R(3);if(k==0){a=11+R(15);b=3+R(7);r=a*b;s=a+" × "+b}else if(k==1){a=100+R(900);b=10+R(90);r=a-b;s=a+" − "+b}else{b=4*(10+R(90));r=b/4;q="ربع العدد "+ar(b)+" يساوي كام؟"}}
+var o=[r],u={};u[r]=1;
+while(o.length<4){var x=r+(R(2)?1:-1)*(1+R(d?10:5));if(x>=0&&!u[x]){u[x]=1;o.push(x)}}
+return{q:q||"احسب: \u2066"+ar(s)+"\u2069",c:ar(r),o:shuffle(o.map(ar))}}
+function build(d){
+var t=shuffle(TR[d]).slice(0,3).map(function(x){return{q:x[0],c:x[1][0],o:shuffle(x[1])}});
+var c=shuffle(C[d]).slice(0,3).map(function(p){var w=C[d].filter(function(y){return y!==p}).map(function(y){return y[1]});
+return{q:"عاصمة "+p[0]+"؟",c:p[1],o:shuffle([p[1]].concat(shuffle(w).slice(0,3)))}});
+var m=[];for(var i=0;i<4;i++)m.push(mq(d));
+return shuffle(t.concat(c,m))}
+function menu(){
+clearInterval(timer);
+var done=P.d.filter(function(x){return x>0}).length;
+app.innerHTML='<div class="center"><h1>كويز الأذكياء</h1><p>عدّيت '+ar(done)+' من '+ar(NS)+' مرحلة<br>جاوب '+ar(PASS)+' من '+ar(N)+' صح عشان تعدّي.</p><div class="grid" id="g"></div></div>';
+var g=document.getElementById("g");
+for(var k=0;k<NS;k++)(function(k){var b=document.createElement("button"),lk=k>P.u,dn=P.d[k]>0;
+b.className="opt t"+(lk?" lock":"");b.disabled=lk;
+if(dn){b.style.background="var(--ok)";b.style.color="#fff"}
+b.innerHTML=(lk?"🔒":ar(k+1))+"<small>"+(dn?"●".repeat(P.d[k]):"")+"</small>";
+b.onclick=function(){pickLevel(k)};g.appendChild(b)})(k)}
+function pickLevel(k){
+app.innerHTML='<div class="center"><h1>المرحلة '+ar(k+1)+'</h1><p>اختار الصعوبة:</p><div class="opts" id="l"></div><button class="go alt" id="bk">رجوع</button></div>';
+var l=document.getElementById("l");
+DN.forEach(function(n,d){var b=document.createElement("button");b.className="opt";
+b.innerHTML=n+" ("+"●".repeat(d+1)+")<small style=\"font-weight:500\">"+TT[d]+" ثانية للسؤال، النقاط × "+ar(d+1)+"</small>";
+b.onclick=function(){play(k,d)};l.appendChild(b)});
+document.getElementById("bk").onclick=menu}
+function play(k,d){S={k:k,d:d,i:0,score:0,streak:0,best:0,right:0,list:build(d)};show()}
+function show(){
+var q=S.list[S.i],T=TT[S.d];
+app.innerHTML='<div class="top"><span class="pill">مرحلة '+ar(S.k+1)+' – '+ar(S.i+1)+'/'+ar(N)+'</span><span class="pill">'+ar(S.score)+' نقطة</span></div>'
++'<div class="bar"><i id="b"></i></div><div class="q" id="q"></div><div class="opts" id="o"></div>'
++(S.streak>1?'<p style="text-align:center;font-weight:700">'+ar(S.streak)+' إجابات صح ورا بعض</p>':'');
+document.getElementById("q").textContent=q.q;
+var o=document.getElementById("o");
+q.o.forEach(function(t){var b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=function(){pick(b,t,q)};o.appendChild(b)});
+var left=T,bar=document.getElementById("b");S.left=T;clearInterval(timer);
+timer=setInterval(function(){left-=.1;S.left=left;bar.style.transform="scaleX("+Math.max(left/T,0)+")";if(left<=0){clearInterval(timer);pick(null,null,q)}},100)}
+function pick(btn,t,q){
+clearInterval(timer);
+document.querySelectorAll(".opt").forEach(function(b){b.disabled=true;if(b.textContent===q.c)b.classList.add("ok")});
+if(t===q.c){S.right++;S.streak++;S.best=Math.max(S.best,S.streak);S.score+=(10+Math.ceil(Math.max(S.left,0)))*(S.d+1)}
+else{S.streak=0;if(btn)btn.classList.add("bad");try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+setTimeout(function(){S.i++;S.i<N?show():end()},1300)}
+function end(){
+var k=S.k,ok=S.right>=PASS,last=k===NS-1,msg,nx=ok&&!last;
+if(ok){P.d[k]=Math.max(P.d[k],S.d+1);if(!last&&P.u<k+1)P.u=k+1}
+P.b[k]=Math.max(P.b[k],S.score);save();
+msg=ok?(last?"خلّصت الـ٥٠ مرحلة! 🏆":"عدّيت المرحلة! 👏"):"محتاج "+ar(PASS)+" إجابات صح عشان تعدّي";
+app.innerHTML='<div class="center"><p>'+msg+'</p><div class="big">'+ar(S.score)+'</div><p>نقطة</p><p>جاوبت '+ar(S.right)+' من '+ar(N)+' صح<br>أطول سلسلة صح: '+ar(S.best)+'</p>'
++(nx?'<button class="go" id="n">المرحلة الجاية</button>':'')
++'<button class="go'+(nx?' alt':'')+'" id="r">العب المرحلة تاني</button><button class="go alt" id="m">القائمة</button></div>';
+if(nx)document.getElementById("n").onclick=function(){pickLevel(k+1)};
+document.getElementById("r").onclick=function(){pickLevel(k)};
+document.getElementById("m").onclick=menu}
+menu();
+</script>
+</body>
+</html>
